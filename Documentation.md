@@ -5,15 +5,16 @@ Checkout our ReadMe for Installation and Usage instructions.
 
 ## API Reference
 The eztz library is split into 4 main parts:
-* eztz.crypto - responsible for key generation, message signing and verification
-* eztz.node - responsible for communication and connection with Tezos nodes
-* eztz.rpc - a direct representation of the Tezos node JSON RPC API
-* eztz.contract - responsible for interacting with and deploying contracts
+* [eztz.crypto](#eztz.crypto) - responsible for key generation, message signing and verification
+* [eztz.node](#eztz.node) - responsible for communication and connection with Tezos nodes
+* [eztz.rpc](#eztz.rpc) - a direct representation of the Tezos node JSON RPC API
+* [eztz.contract](#eztz.contract) - responsible for interacting with and deploying contracts
+
 There are also 2 additional helper parts:
 * eztz.utility - a number of utility functions
 * eztz.prefix - various Tezos specific prefixes to be used with key base58check encode/decode
 
-### eztz.crypto
+## <a name="eztz.crypto"></a>eztz.crypto
 The crypto object provides key generation, message signing and verification functionality.
 
 #### eztz.crypto.generateKeys(mnemonic, passphrase)
@@ -73,17 +74,29 @@ Returns an object of the signed bytes to use with the Tezos network.
 #### eztz.crypto.verify(bytes, signature, pk)
 Returns true if signature is a verified signature of bytes using the sk of pk. False otherwise.
 
-#### eztz.generateMnemonic()
+#### eztz.crypto.generateMnemonic()
 Returns a mnemonic to be used for the key generator (string)
 
-### eztz.node
+#### eztz.crypto.checkAddress(address)
+Returns true if address is a correctly formatted tz1 address (checksum verification), otherwise false.
+
+## <a name="eztz.node"></a>eztz.node
 The node object is required for communicating with a Tezos Node (or Node Network).
 
 #### eztz.node.setProvider(provider)
-#### eztz.node.resetProvider()
-#### eztz.node.query(endpoint, data)
+Sets the provider to be used by the node object for communication. Ensure the RPC API layer has been exposed.
 
-### eztz.rpc
+#### eztz.node.resetProvider()
+Resets the provider to the eztz default - [https://tezrpc.me](https://tezrpc.me) Node Network
+
+#### eztz.node.query(endpoint, data)
+Sends a RPC API request to _endpoint _with _optional data_ and returns a Promise with the response.
+```javascript
+eztz.node.query("/blocks/head/hash").then(function(res){
+  console.log(res);
+}).catch(function(e){});
+```
+## <a name="eztz.rpc"></a>eztz.rpc
 The rpc object is designed to implement the Tezos RPC API directly - this is currently in development, but we will be working toward completing this ASAP.
 
 #### eztz.rpc.getHead()
@@ -113,5 +126,5 @@ eztz.rpc.getBalance("tz1...").then(function(res){
 }).catch(function(e){});
 ```
 
-### eztz.contract
+## <a name="eztz.contract"></a>eztz.contract
 __Under Development__
