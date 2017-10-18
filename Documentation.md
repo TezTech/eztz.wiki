@@ -1,7 +1,7 @@
 # Getting Started
 The purpose of eztz.js is to allow developers to easily integrate the Tezos blockchain within web and node-based apps. Inspired by ethereum's web3 library, eztz contains a very broad range of Tezos related functions. eztz can communicate with an Tezos node that exposes the RPC API, and provides the ability to generate keys, sign/verify messages, interact with contracts and more.
 
-Checkout our ReadMe for Installation and Usage instructions.
+Checkout our ReadMe for [Installation and Usage instructions](https://github.com/stephenandrews/eztz).
 
 ## API Reference
 The eztz library is split into 4 main parts:
