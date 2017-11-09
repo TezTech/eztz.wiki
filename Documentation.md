@@ -127,4 +127,36 @@ eztz.rpc.getBalance("tz1...").then(function(res){
 ```
 
 ## <a name="eztz.contract"></a>eztz.contract
-__Under Development__
+This object provides some easy functions to interact directly with smart contracts on the Tezos blockchain.
+
+#### eztz.contract.originate(address)
+__WIP__
+
+#### eztz.contract.storage(contractAddress)
+Returns a eztz.node.query Promise containing the balance of address
+```javascript
+eztz.contract.storage("TZ1...").then(function(res){
+  console.log(res); // Raw storage JSON object for contractAddress
+}).catch(function(e){});
+```
+#### eztz.contract.load(contractAddress)
+Returns a promise that will resolve with the contract object from the RPC API
+```javascript
+eztz.contract.load("TZ1...").then(function(res){
+  console.log(res); // Contract Object
+}).catch(function(e){});
+```
+#### eztz.contract.watch(contractAddress, interval, callback)
+Returns a interval object that watches the smart contract storage associated with the given address. The watch polls based on the interval input (in seconds) and runs callback if the storage is updated. callback should accept one variable, which is the updated storage (converted to JSON array)
+```javascript
+eztz.contract.watch("TZ1...", 2, function(s){
+  console.log("New storage", s);
+});
+```
+#### eztz.contract.send(contractAddress, keys, amount, parameter, fee)
+Sends a transaction to the contractAddress using keys with the amount, parameter and fee specified. Returns a promise.
+```javascript
+eztz.contract.send("TZ1...", keys, 100, "Unit", .5).then(function(res){
+  console.log(res); // Operation result
+}).catch(function(e){});
+```
