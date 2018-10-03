@@ -13,6 +13,8 @@ The eztz library is split into 4 main parts:
 There are also 2 additional helper parts:
 * eztz.utility - a number of utility functions
 * eztz.prefix - various Tezos specific prefixes to be used with key base58check encode/decode
+* eztz.watermark - an object containing the various watermarks used by Tezos for marking operations
+* eztz.library - an object containing all of the root libraries used by eztz
 
 ## <a name="eztz.crypto"></a>eztz.crypto
 The crypto object provides key generation, message signing and verification functionality.
@@ -29,7 +31,7 @@ Returns an object with generated keys and associated data in a deterministic way
 }
 ```
 #### eztz.crypto.generateKeysNoSeed()
-Returns an object with generated keys and associated data in a non-dertministic way
+Returns an object with generated keys and associated data in a non-deterministic way
 ```javascript
 {
     sk : sk, // The secret/private key hash (sk - starts with edsk)
@@ -37,32 +39,8 @@ Returns an object with generated keys and associated data in a non-dertministic 
     pkh : pkh, // The public key hash (pkh or id - starts with tz1)
 }
 ```
-#### eztz.crypto.generateKeysSalted(mnemonic, passphrase)
-Returns an object with generated keys and associated data in a deterministic way using a random salt
-```javascript
-{
-    mnemonic : mnemonic, // The mneomic used
-    passphrase : passphrase, // The passphrase used
-    salt : salt, // The random generated salt
-    sk : sk, // The secret/private key hash (sk - starts with edsk)
-    pk : pk, // The public key hash (pk - starts with edpk)
-    pkh : pkh, // The public key hash (pkh or id - starts with tz1)
-}
-```
-#### eztz.crypto.generateKeysFromSeedMulti(mnemonic, passphrase, n)
-Returns an object with generated keys and associated data in a deterministic way, where n can be used to produce multiple addresses with a single mnemonic/passphrase pair.
-```javascript
-{
-    mnemonic : mnemonic, // The mneomic used
-    passphrase : passphrase, // The passphrase used
-    n : n, // The index used
-    sk : sk, // The secret/private key hash (sk - starts with edsk)
-    pk : pk, // The public key hash (pk - starts with edpk)
-    pkh : pkh, // The public key hash (pkh or id - starts with tz1)
-}
-```
-#### eztz.crypto.sign(bytes, sk)
-Returns an object of the signed bytes to use with the Tezos network.
+#### eztz.crypto.sign(bytes, sk, wm)
+Returns an object of the signed bytes to use with the Tezos network with the provided watermark (wm).
 ```javascript
 {
     bytes: bytes, // original bytes
@@ -80,6 +58,15 @@ Returns a mnemonic to be used for the key generator (string)
 #### eztz.crypto.checkAddress(address)
 Returns true if address is a correctly formatted tz1 address (checksum verification), otherwise false.
 
+#### eztz.crypto.extractKeys(sk)
+With a given edsk, a full set of extracted keys will be returned.
+
+#### eztz.crypto.extractEncryptedKeys(esk)
+With a given edesk and encryption password, a full set of extracted keys will be returned. This effectively allows extraction of an encrypted edesk key from the tezos-client.
+
+#### eztz.crypto.checkAddress(address)
+Returns true if address is a correctly formatted tz1 address (checksum verification), otherwise false.
+
 ## <a name="eztz.node"></a>eztz.node
 The node object is required for communicating with a Tezos Node (or Node Network).
 
@@ -88,6 +75,9 @@ Sets the provider to be used by the node object for communication. Ensure the RP
 
 #### eztz.node.resetProvider()
 Resets the provider to the eztz default - [https://tezrpc.me](https://tezrpc.me) Node Network
+
+#### eztz.node.setDebugMode(bool)
+When set to true, the script will output RPC queries and responses via console.log
 
 #### eztz.node.query(endpoint, data)
 Sends a RPC API request to _endpoint _with _optional data_ and returns a Promise with the response.
@@ -106,15 +96,17 @@ eztz.rpc.getHead().then(function(res){
   console.log(res); // Head object
 }).catch(function(e){});
 ```
-#### eztz.rpc.sendOperation(operation, keys, fee)
-Returns a eztz.node.query Promise containing the operation hash object returned from the connected node.
+#### eztz.rpc.sendOperation(from, operation, keys)
+If keys.sk is set to false, this will return an object containing an unsigned operation. This can then be signed and submitted using the "eztz.rpc.inject" call.
+
+Otherwise, this returns a eztz.node.query Promise containing the operation hash object returned from the connected node. If keys is set to false, the "0 key" will be used to sign the operation (anonymous operation).
 ```javascript
 var operation = {
   "kind": "transaction",
-  "amount": 100, // This is in centiles, i.e. 100 = 1.00 tez
+  "amount": 1000000, // This is in mutez, i.e. 1000000 = 1.00 tez
   "destination": "tz1NhhF1S6qhhEepykUyFmpvd6wBuTAbmToD"
 };
-eztz.rpc.sendOperation(operation, keys, 0).then(function(res){
+eztz.rpc.sendOperation(from, operation, keys).then(function(res){
   console.log(res); // Operation result
 }).catch(function(e){});
 ```
@@ -125,7 +117,27 @@ eztz.rpc.getBalance("tz1...").then(function(res){
   console.log(res); // Balance
 }).catch(function(e){});
 ```
-
+#### eztz.rpc.getDelegate(address)
+Returns a eztz.node.query Promise containing the balance of address
+```javascript
+eztz.rpc.getBalance("tz1...").then(function(res){
+  console.log(res); // Balance
+}).catch(function(e){});
+```
+#### eztz.rpc.getHeadHash()
+Returns a eztz.node.query Promise containing the balance of address
+```javascript
+eztz.rpc.getBalance("tz1...").then(function(res){
+  console.log(res); // Balance
+}).catch(function(e){});
+```
+#### eztz.rpc.account(keys, amount, spendable, delegatable, delegate, fee)
+Returns a eztz.node.query Promise containing the balance of address
+```javascript
+eztz.rpc.getBalance("tz1...").then(function(res){
+  console.log(res); // Balance
+}).catch(function(e){});
+```
 ## <a name="eztz.contract"></a>eztz.contract
 This object provides some easy functions to interact directly with smart contracts on the Tezos blockchain.
 
